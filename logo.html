@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Nine — Official Brand Logo &amp; Identity</title>
+  <link rel="icon" type="image/png" href="./images/STAR_NINE.jpg">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="announcement-bar">
+    <div class="marquee-track">
+      <span>STAR NINE BRAND IDENTITY</span><span class="dot">•</span>
+      <span>OFFICIAL LOGO &amp; DESIGN SYSTEM</span><span class="dot">•</span>
+      <span>DARK EMERALD &amp; GOLD EDITION</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="logo-link" aria-label="Star Nine">
+        <img src="./images/starnine.png" alt="Star Nine">
+      </a>
+      <ul class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./index.html#shop-the-look">Shop the Look</a></li>
+        <li><a href="./index.html#arrivals">Winter 26</a></li>
+        <li><a href="./logo.html">Brand Logo</a></li>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./login.html">Account</a></li>
+      </ul>
+      <div class="header-actions">
+        <a href="./index.html" class="btn-primary" style="padding:10px 20px;font-size:12px;">Back to Store</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">BRAND IDENTITY</div>
+        <h1 class="section-title">Star Nine Official Logo</h1>
+      </div>
+      <a href="./images/starnine.png" download="starnine-logo.png" class="btn-primary" style="padding:10px 22px;font-size:13px;">Download Logo PNG</a>
+    </div>
+
+    <div class="logo-stage" id="logoStage">
+      <img class="main-logo" id="stageLogo" src="./images/starnine.png" alt="Star Nine Official Logo" style="filter: brightness(0) invert(1);">
+      <div class="logo-bg-btns">
+        <button class="filter-pill active" data-bg="#0A2E26" data-filter="brightness(0) invert(1)">Deep Emerald (#0A2E26)</button>
+        <button class="filter-pill" data-bg="#081210" data-filter="brightness(0) invert(1)">Obsidian (#081210)</button>
+        <button class="filter-pill" data-bg="#F5F2EB" data-filter="brightness(0.08)">Warm Cream (#F5F2EB)</button>
+        <button class="filter-pill" data-bg="#D4AF37" data-filter="brightness(0.08)">Matte Gold (#D4AF37)</button>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:56px;">
+      <div>
+        <div class="section-eyebrow">BRAND TOKENS</div>
+        <h2 class="section-title">Color System &amp; Emblem</h2>
+      </div>
+    </div>
+
+    <div class="palette-grid">
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#081210;"></div>
+        <div class="swatch-meta"><strong>Obsidian Emerald</strong><span>#081210 — Primary Background</span></div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#0A2E26;"></div>
+        <div class="swatch-meta"><strong>Deep Emerald</strong><span>#0A2E26 — Header &amp; Hero</span></div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#10B981;"></div>
+        <div class="swatch-meta"><strong>Vibrant Emerald</strong><span>#10B981 — Primary CTA</span></div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#D4AF37;"></div>
+        <div class="swatch-meta"><strong>Matte Gold</strong><span>#D4AF37 — Luxury Accents</span></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const stage = document.getElementById("logoStage");
+    const logo = document.getElementById("stageLogo");
+    document.querySelectorAll(".logo-bg-btns .filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".logo-bg-btns .filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        stage.style.background = btn.dataset.bg;
+        logo.style.filter = btn.dataset.filter;
+      });
+    });
+  </script>
+  <script type="module" src="./js/firebase.js"></script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Nine — Brand Dashboard</title>
+  <link rel="icon" type="image/png" href="./images/STAR_NINE.jpg">
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    .dash-wrap { max-width: var(--container); margin: 32px auto 72px; padding: 0 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .kpi-value { font-size: 32px; font-weight: 700; margin: 10px 0 4px; color: var(--text); }
+    .kpi-sub { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .dash-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .dash-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+    }
+    table.dash-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    .dash-table th, .dash-table td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .dash-table th { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .prod-thumb { width: 44px; height: 56px; object-fit: cover; border-radius: 8px; background: var(--surface-warm); }
+    .inline-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      width: 130px;
+    }
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .st-new { background: rgba(212, 175, 55, 0.18); color: var(--gold); }
+    .st-shipped { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+    .st-delivered { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="announcement-bar">
+    <div class="marquee-track">
+      <span>STAR NINE ADMIN DASHBOARD</span><span class="dot">•</span>
+      <span>LIVE SALES, ORDERS, SHIPPING &amp; CATALOG</span><span class="dot">•</span>
+      <span>CONNECTED TO FIREBASE FIRESTORE</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="logo-link" aria-label="Star Nine">
+        <img src="./images/starnine.png" alt="Star Nine">
+      </a>
+      <ul class="nav-links">
+        <li><a href="./index.html">Storefront</a></li>
+        <li><a href="./dashboard.html" style="background:var(--accent);color:#fff;">Dashboard</a></li>
+        <li><a href="./logo.html">Brand Logo</a></li>
+        <li><a href="./login.html">Account</a></li>
+      </ul>
+      <div class="header-actions">
+        <a href="./index.html" class="btn-outline" style="padding:8px 18px;font-size:12px;">View Live Store</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-wrap">
+    <div class="section-header" style="margin-bottom:24px;">
+      <div>
+        <div class="section-eyebrow">BRAND CONTROL CENTER</div>
+        <h1 class="section-title">Star Nine Dashboard</h1>
+      </div>
+      <button id="refreshBtn" class="btn-primary" style="padding:10px 22px;font-size:13px;">Sync Firebase Data</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Sales (إجمالي المبيعات)</div>
+        <div class="kpi-value" id="kpiSales">LE 0.00</div>
+        <div class="kpi-sub">Live Revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">New Orders (الطلبات الجديدة)</div>
+        <div class="kpi-value" id="kpiNewOrders">0</div>
+        <div class="kpi-sub">Awaiting Processing</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Shipping (قيد الشحن)</div>
+        <div class="kpi-value" id="kpiShipping">0</div>
+        <div class="kpi-sub">Across Egypt</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Products (المنتجات)</div>
+        <div class="kpi-value" id="kpiProducts">0</div>
+        <div class="kpi-sub">Active Catalog</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="dash-tabs">
+      <button class="filter-pill active" data-panel="panelProducts">Products &amp; Edit Prices</button>
+      <button class="filter-pill" data-panel="panelAdd">Add New Product</button>
+      <button class="filter-pill" data-panel="panelOrders">Orders &amp; Shipping</button>
+      <button class="filter-pill" data-panel="panelCustomers">Customers</button>
+    </div>
+
+    <!-- Panel 1: Products & Prices -->
+    <section class="dash-panel" id="panelProducts">
+      <h2 style="margin:0 0 16px;font-size:20px;">Catalog &amp; Price Management</h2>
+      <table class="dash-table">
+        <thead>
+          <tr><th>Image</th><th>Product</th><th>Category</th><th>Price (LE)</th><th>Action</th></tr>
+        </thead>
+        <tbody id="productsTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- Panel 2: Add New Product -->
+    <section class="dash-panel" id="panelAdd" style="display:none;">
+      <h2 style="margin:0 0 16px;font-size:20px;">Add New Product</h2>
+      <form id="addProductForm" class="form-grid" style="max-width:720px;">
+        <div class="field">
+          <label for="pTitle">Product Name</label>
+          <input id="pTitle" type="text" placeholder="Oversized Heavyweight Hoodie" required>
+        </div>
+        <div class="field">
+          <label for="pCat">Category</label>
+          <input id="pCat" type="text" value="HEAVYWEIGHT FLEECE" required>
+        </div>
+        <div class="field">
+          <label for="pPrice">Price (LE)</label>
+          <input id="pPrice" type="number" placeholder="1450" required>
+        </div>
+        <div class="field">
+          <label for="pImg">Image Path</label>
+          <input id="pImg" type="text" value="./images/look-outfit-1.jpg" required>
+        </div>
+        <div class="field full">
+          <button type="submit" class="btn-primary">Add Product to Store &amp; Firebase</button>
+        </div>
+      </form>
+      <div id="addStatus" class="status-msg"></div>
+    </section>
+
+    <!-- Panel 3: Orders & Shipping -->
+    <section class="dash-panel" id="panelOrders" style="display:none;">
+      <h2 style="margin:0 0 16px;font-size:20px;">Orders &amp; Shipping Management</h2>
+      <table class="dash-table">
+        <thead>
+          <tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr>
+        </thead>
+        <tbody id="ordersTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- Panel 4: Customers -->
+    <section class="dash-panel" id="panelCustomers" style="display:none;">
+      <h2 style="margin:0 0 16px;font-size:20px;">Registered Customers</h2>
+      <table class="dash-table">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Address</th></tr>
+        </thead>
+        <tbody id="customersTbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      fetchOrders,
+      updateOrderStatus,
+      fetchCustomers,
+      fetchProducts,
+      saveProduct,
+      updateProductPrice,
+    } from "./js/firebase.js";
+
+    const DEFAULT_PRODUCTS = [
+      { id: "local-1", title: "Night Shift Cropped Leather Jacket", cat: "OUTERWEAR", price: 2850, img: "./images/satr900217.jpg" },
+      { id: "local-2", title: "Cinch Belted Wool Coat", cat: "OUTERWEAR", price: 2450, img: "./images/satr900067.jpg" },
+      { id: "local-3", title: "Northbound Wool Zip Jacket", cat: "OUTERWEAR", price: 2150, img: "./images/satr900007.jpg" },
+      { id: "local-4", title: "Urban Armor Leather Bomber & Cargo", cat: "OUTERWEAR", price: 4250, img: "./images/look-outfit-1.jpg" },
+      { id: "local-5", title: "Narcissist Embroidered Sweatshirt", cat: "HEAVYWEIGHT FLEECE", price: 890, img: "./images/satr900187.jpg" },
+      { id: "local-6", title: "Creative Dept Raglan Sweatshirt", cat: "HEAVYWEIGHT FLEECE", price: 850, img: "./images/satr900201.jpg" },
+      { id: "local-7", title: "Slow Burn Ribbed Quarter Zip", cat: "KNITWEAR", price: 1150, img: "./images/satr900315.jpg" },
+      { id: "local-8", title: "Self Love Puff T-Shirt", cat: "BOXY TEE", price: 650, img: "./images/DSC03291.jpg" },
+    ];
+
+    const DEFAULT_ORDERS = [
+      { id: "ORD-1041", customerEmail: "ahmed.hassan@example.com", items: [{ title: "Night Shift Cropped Leather Jacket", price: "LE 2,850.00" }], status: "New", totalNum: 2850 },
+      { id: "ORD-1040", customerEmail: "sara.ali@example.com", items: [{ title: "Cinch Belted Wool Coat", price: "LE 2,450.00" }], status: "Shipped", totalNum: 2450 },
+      { id: "ORD-1039", customerEmail: "omar.khaled@example.com", items: [{ title: "Narcissist Embroidered Sweatshirt", price: "LE 890.00" }], status: "Delivered", totalNum: 890 },
+    ];
+
+    let products = JSON.parse(localStorage.getItem("starnine_dash_products") || "null") || [...DEFAULT_PRODUCTS];
+    let orders = [];
+    let customers = [];
+
+    function parsePrice(str) {
+      if (typeof str === "number") return str;
+      const n = parseFloat(String(str || "0").replace(/[^0-9.]/g, ""));
+      return isNaN(n) ? 0 : n;
+    }
+
+    // Tab switching
+    document.querySelectorAll(".dash-tabs .filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".dash-tabs .filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".dash-panel").forEach(p => p.style.display = "none");
+        document.getElementById(btn.dataset.panel).style.display = "block";
+      });
+    });
+
+    function renderKPIs() {
+      const totalSales = orders.reduce((acc, o) => {
+        if (o.totalNum) return acc + o.totalNum;
+        const sum = (o.items || []).reduce((s, it) => s + parsePrice(it.price), 0);
+        return acc + sum;
+      }, 0);
+      const newCount = orders.filter(o => !o.status || o.status === "New").length;
+      const shipCount = orders.filter(o => o.status === "Shipped").length;
+
+      document.getElementById("kpiSales").textContent = "LE " + totalSales.toLocaleString("en-US", { minimumFractionDigits: 2 });
+      document.getElementById("kpiNewOrders").textContent = newCount;
+      document.getElementById("kpiShipping").textContent = shipCount;
+      document.getElementById("kpiProducts").textContent = products.length;
+    }
+
+    function renderProducts() {
+      const tbody = document.getElementById("productsTbody");
+      tbody.innerHTML = products.map((p, idx) => `
+        <tr>
+          <td><img class="prod-thumb" src="${p.img || "./images/starnine.png"}" alt=""></td>
+          <td><strong>${p.title}</strong></td>
+          <td><span class="product-cat">${p.cat || "STREETWEAR"}</span></td>
+          <td><input class="inline-input" type="number" id="price-${idx}" value="${parsePrice(p.price)}"></td>
+          <td><button class="btn-sm save-price-btn" data-idx="${idx}">Save Price</button></td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".save-price-btn").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const i = Number(b.dataset.idx);
+          const newPrice = Number(document.getElementById("price-" + i).value);
+          products[i].price = newPrice;
+          localStorage.setItem("starnine_dash_products", JSON.stringify(products));
+          try { await updateProductPrice(products[i].id, newPrice); } catch {}
+          b.textContent = "Saved ✓";
+          setTimeout(() => b.textContent = "Save Price", 1200);
+        });
+      });
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById("ordersTbody");
+      tbody.innerHTML = orders.map((o, idx) => {
+        const total = o.totalNum || (o.items || []).reduce((s, it) => s + parsePrice(it.price), 0);
+        const st = o.status || "New";
+        const cls = st === "Shipped" ? "st-shipped" : (st === "Delivered" ? "st-delivered" : "st-new");
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.customerEmail || "guest"}</td>
+            <td>${(o.items || []).map(x => x.title).join(", ") || "—"}</td>
+            <td>LE ${total.toLocaleString("en-US")}</td>
+            <td><span class="status-pill ${cls}">${st}</span></td>
+            <td>
+              <select class="inline-input" id="ord-st-${idx}" style="width:120px;">
+                <option value="New" ${st === "New" ? "selected" : ""}>New</option>
+                <option value="Shipped" ${st === "Shipped" ? "selected" : ""}>Shipped</option>
+                <option value="Delivered" ${st === "Delivered" ? "selected" : ""}>Delivered</option>
+              </select>
+              <button class="btn-sm upd-ord-btn" data-idx="${idx}" style="margin-left:6px;">Save</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".upd-ord-btn").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const i = Number(b.dataset.idx);
+          const newSt = document.getElementById("ord-st-" + i).value;
+          orders[i].status = newSt;
+          renderKPIs();
+          renderOrders();
+          try { await updateOrderStatus(orders[i].id, newSt); } catch {}
+        });
+      });
+    }
+
+    function renderCustomers() {
+      const tbody = document.getElementById("customersTbody");
+      tbody.innerHTML = customers.length === 0
+        ? `<tr><td colspan="5" style="color:var(--muted);">No customers registered yet. Register via login.html to see them here.</td></tr>`
+        : customers.map(c => `
+          <tr>
+            <td><strong>${c.fullName || "—"}</strong></td>
+            <td>${c.email || "—"}</td>
+            <td>${c.phone || "—"}</td>
+            <td>${c.city || "—"}</td>
+            <td>${c.address || "—"}</td>
+          </tr>
+        `).join("");
+    }
+
+    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const item = {
+        id: "local-" + Date.now(),
+        title: document.getElementById("pTitle").value.trim(),
+        cat: document.getElementById("pCat").value.trim().toUpperCase(),
+        price: Number(document.getElementById("pPrice").value),
+        img: document.getElementById("pImg").value.trim(),
+      };
+      try {
+        const fbId = await saveProduct(item);
+        item.id = fbId;
+      } catch {}
+      products.unshift(item);
+      localStorage.setItem("starnine_dash_products", JSON.stringify(products));
+      renderKPIs();
+      renderProducts();
+      const st = document.getElementById("addStatus");
+      st.textContent = "Product added: " + item.title;
+      st.className = "status-msg ok";
+      e.target.reset();
+    });
+
+    async function loadAll() {
+      const [fbOrders, fbCustomers, fbProducts] = await Promise.all([
+        fetchOrders(),
+        fetchCustomers(),
+        fetchProducts(),
+      ]);
+      const localOrders = JSON.parse(localStorage.getItem("starnine_dash_orders") || "[]");
+      orders = fbOrders.length > 0 ? [...fbOrders, ...localOrders] : (localOrders.length > 0 ? localOrders : [...DEFAULT_ORDERS]);
+      const cachedCust = JSON.parse(localStorage.getItem("starnine_customer") || "null");
+      customers = fbCustomers.length > 0 ? fbCustomers : (cachedCust ? [cachedCust] : []);
+      if (fbProducts.length > 0) products = fbProducts;
+
+      renderKPIs();
+      renderProducts();
+      renderOrders();
+      renderCustomers();
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAll);
+    loadAll();
+  </script>
+</body>
+</html>
